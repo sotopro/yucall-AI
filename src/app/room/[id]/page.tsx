@@ -200,11 +200,13 @@ function RoomPageContent() {
   }, [userId, myLang, handleTranslate]);
 
   // --- Translator init ---
+  const partnerLang = partner?.lang;
   useEffect(() => {
-    if (!partner?.lang || partner.lang === myLang) return;
+    if (!partnerLang || partnerLang === myLang) return;
+    const sourceLang = partnerLang;
 
     // Avoid re-initializing for the same language pair
-    const langPair = `${partner.lang}-${myLang}`;
+    const langPair = `${sourceLang}-${myLang}`;
     if (translatorLangPairRef.current === langPair) return;
     if (isInitializingTranslator.current) return;
 
@@ -219,7 +221,7 @@ function RoomPageContent() {
       if (caps.chromeTranslatorApi) {
         try {
           setTranslatorStatus("Loading translation model...");
-          const translator = new ChromeTranslator(partner!.lang, myLang, (loaded, total) => {
+          const translator = new ChromeTranslator(sourceLang, myLang, (loaded, total) => {
             const pct = Math.round((loaded / total) * 100);
             setTranslatorStatus(`Downloading translation model: ${pct}%`);
           });
@@ -236,7 +238,7 @@ function RoomPageContent() {
 
       try {
         setTranslatorStatus("Downloading translation model...");
-        const translator = new TransformersTranslator(partner!.lang, myLang, (status) => {
+        const translator = new TransformersTranslator(sourceLang, myLang, (status) => {
           setTranslatorStatus(status);
         });
         await translator.init();
@@ -244,7 +246,7 @@ function RoomPageContent() {
         setTranslatorStatus("Ready");
       } catch (e) {
         console.warn("Transformers.js failed, using server-side translation:", e);
-        translatorRef.current = new ApiTranslator(partner!.lang, myLang);
+        translatorRef.current = new ApiTranslator(sourceLang, myLang);
         setTranslatorStatus("Ready (server)");
       }
 
@@ -253,7 +255,7 @@ function RoomPageContent() {
     }
 
     initTranslator();
-  }, [partner?.lang, myLang]);
+  }, [partnerLang, myLang]);
 
   // --- Actions ---
 
