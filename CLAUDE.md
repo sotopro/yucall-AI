@@ -59,9 +59,14 @@ public/
 ```bash
 npm run dev      # Start dev server
 npm run build    # Production build
-npm run lint     # ESLint
-npx tsc --noEmit # Type check
+npm run lint     # bun lint (rules in eslint.config.mjs)
+npm run typecheck  # bun check
 ```
+
+Lint and typecheck run on the `bun` devDependency, pinned to an exact version. It reads
+`eslint.config.mjs` and `tsconfig.json`, so rules still change there. Node runs the app and npm
+installs. `lint:eslint` and `typecheck:tsc` run the previous tools to compare results, for example
+when upgrading Bun.
 
 ## Environment Variables
 
