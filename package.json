@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "bun lint --no-script --type-aware .",
+    "typecheck": "bun check --no-script -p .",
+    "lint:eslint": "eslint .",
+    "typecheck:tsc": "tsc --noEmit --incremental false"
   },
   "dependencies": {
     "@base-ui/react": "^1.3.0",
@@ -29,6 +32,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "bun": "1.5.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
     "tailwindcss": "^4",
