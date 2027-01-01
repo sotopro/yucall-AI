@@ -20,32 +20,24 @@ import { LANGUAGES } from "@/types";
 
 // --- Typewriter hook ---
 function useTypewriter(text: string, speed = 20) {
-  const [displayed, setDisplayed] = useState("");
-  const [done, setDone] = useState(false);
+  // Progress belongs to one text: when the text changes, it counts from zero again.
+  const [progress, setProgress] = useState({ text, count: 0 });
+  const count = progress.text === text ? progress.count : 0;
 
   useEffect(() => {
-    setDisplayed("");
-    setDone(false);
-
-    if (!text) {
-      setDone(true);
-      return;
-    }
+    if (!text) return;
 
     let i = 0;
     const interval = setInterval(() => {
       i++;
-      setDisplayed(text.slice(0, i));
-      if (i >= text.length) {
-        clearInterval(interval);
-        setDone(true);
-      }
+      setProgress({ text, count: i });
+      if (i >= text.length) clearInterval(interval);
     }, speed);
 
     return () => clearInterval(interval);
   }, [text, speed]);
 
-  return { displayed, done };
+  return { displayed: text.slice(0, count), done: count >= text.length };
 }
 
 // --- Translation bubble with streaming animation ---
